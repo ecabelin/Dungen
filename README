@@ -1,0 +1,117 @@
+This assignment is meant to create the first random generations of a dungeon for a game. 
+This implementation pools methods into header files, which can be found in the folder "helpers"
+- grid_gen.h : This is where all of the grid print methods and generations methods can be found. This is meant to be where any
+               future interface implementations are developed.
+- room_gen.h : This is where the majority of the generation methods are. 
+
+The dungeon is initialized with an 82 x 23 grid.
+A method is called to grid gen to draw the borders and corners of the interface.
+
+Afterwards, the .exe inputs are evaluated for the number of rooms desired (less than 6 will be denied).
+Dynamic memory is allocated to an array where most of the struct "Room" objects will be stored. 
+Rooms are then initialized with default values, and a call to generate the rooms with
+coordinates and several other parameters is made.
+
+Rooms will have a random chance to have an upstairs, downstairs, or no stairs (flat).
+Rooms are directly printed onto the grid as they are generated, so checkers can be made
+to ensure no overlapping (and no out of bounds rooms)
+
+Corridors are then generated, following a horizontal gen to vertical gen priority. Rooms 
+are connected to each others middles. The corridors are printed out as they are generated
+for the sake of debugging. 
+
+The stairgen has a randommness to insert a stair onto a floor. Currently, there is no
+guarantee that any floor with have stairs in them, as floors are randomly assigned 
+such a parameter when initialized (there may be no floors assigned as stair floors in a seed).
+
+The dungeon is then printed out, and memory is freed from the initial room array.
+
+<----------- Assignment 1.04 ------------------>
+As of 3/5/2025 the full functionality is not implemented yet.
+So far the heap is working as expected prioritizing the entities with the highest speed. 
+The heap stores the entity id's and orders them by (1000/speed). When the heap extract the id,
+the requested entity should then calculate the x, y they will move to. Monster's have all of
+the required traits appended to them, and a logical framework has been made for all of them.
+Tunneling entities will update the distance map to their requirements (non/tunneling). 
+Telepathic Entities will have their rx ry references to the player position updated, 
+and non telepathic will have to rely on a line of sight calculation made. If there is no
+LOS, then entities will remain ignorant to where the player is. 
+Intelligent and unintelligent behavior holds most of the code that needs to be implemented.
+
+<----- 1.04 ----->
+A good 99 percent of all the code for this implementation is within (move_gen). With the exception
+being losMonster in >> objects >> monster.h. 
+
+Within sim_gen.h -- gameLoop() is where the main portion of the setup for the game occurs.
+A minheap is used, sorted by the calculated speed of any inputted entities. Their id's are later
+extracted in the main loop to be processed for either monsterProcess or playerProcess. 
+
+monsterProcess takes in a monster and processes it's movement based on it's traits.
+>> The first portion of the process calls coordCalc(), a method in coord_gen.h
+>>>> coord_gen.h firstly identifies if the inputted monster is Telepathic.
+>>>> if Telepathic or Non-Telepathic, it will update the monsters last rendered location of the player accordingly.
+>>>> coord_gen.h then identifies if the inputted monster is Tunneling.
+
+>>>> if Tunneling or Non-Tunneling, it will update the global distance map accordingly based on the last rendered
+>>>> player location.
+
+>>>> After the distance maps and player location updates have gone through, erratic behavior and intelligence is then
+>>>> processed to determine coord pick behavior. These are separted into their separate processes, 
+>>>> ...Erratic behavior prompts a random pick of the 8 cells around the monster. 
+>>>> ...Intelligent behavior picks the lowest distance cell around the monster.
+>>>> ...Unintelligent behavior has the monster head in a straight line towards the player.
+
+>> The Second portion of the process handles the returned verified coordinates, and updates the grid map.
+>> All entities save the symbol of the cell they are over, and accordingly replaces the cell symbol when they leave.
+
+playerProcess follows a similar order, but movement is only based on input. 
+All entities are capable of killing any other entities when they overlap, and eliminationCheck() in
+coord_gen.h is called to process this. Player and Monster will likely be later consolidated.
+
+RoomLog and StairLog have been made globally accessibly due to an oversight with LoadGen. All maps should be able to be
+saved, loaded, and processed into the main gameloop. The --nummon switch has also been adapted to project specifications
+so the third argument should be integer whenever --nummon is called. All the other switches --save and --load may accept a third argument, 
+but it will not do anything.
+
+<----------- Assignment 1.05 ------------------>
+Implemented floor saving and prepared a framework for ncurse integration. A majority of the additions made for this assignment
+was made in floor_gen.h. However, there were many changes in dun_gen_v2.c to accommadate for the new floor.h class. 
+
+typedef struct Floor {
+    int floor_id;                // Unique identifier for the room
+    int floor_above;             // Saves the above floor id.
+    int floor_below;             // Saves the below floor id.
+    int room_count;
+    int upcase_count;
+    int downcase_count;
+    Room *roomlog;               
+    Stair *stairlog;
+    Cell celllog[GH][GW]; 
+} Floor;
+
+This class saves the room_count, upcase_count, downcase_count, roomlogs, and stairlogs. As of right now, the ncurse 
+implementation does not work as expected, so there is only merely a prompt for moving down or up floors.
+For right now, player insertion into new floors goes like this...
+- When a new floor is generated, the player is inserted into a random place in the first generated room.
+- When an already logged floor is traversed into, the player is placed at the same coordinate they went down the stairs from.
+
+Implemented ncurse.h, with an init_ncurses for a central area for initializing all the windows needed, with a cleanup_ncurses
+paired alongside it to make a quick function for deleting our generated windows. 
+- draw_ui handles Grid Printing
+- draw_monster_list Handles Monster List Printing
+- draw_game_over Creates a Game over screen on death, and cleans up the windows.
+- draw_game_win Creates a Winning Game screen on all monster deaths, and cleans up the windows.
+- handle_input Processes most of the input from the player, and maintains most of the significant keybinds.
+
+<----------- Assignment 1.05 ------------------>
+
+<----------- Assignment 1.06 ------------------>
+Ported to C++ (With no restructuring of currently made structs)
+Implemented Fog of War with a dedicated grid and update method for handling nearby player cells within 5 x 5 range of the
+character. 
+
+<----------- Assignment 1.07 ------------------>
+* Still need to implement monster and item parsing.
+
+<----------- Assignment 1.08 ------------------>
+* Still need to implement monster and item parsing, factories, etc.

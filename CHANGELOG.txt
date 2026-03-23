@@ -1,0 +1,215 @@
+<--------------------------ASSIGNMENT 1.01----------------------------->
+2/4/2025 - 9:15pm
+Created the typedef structure for rooms, and organized each phase of functions for main.
+// Initialize Grid Borders
+
+// Form an array of rooms to reference from
+
+// Randomly Generate Room Sizes  
+// For each room gen, the area will be deducting from the overall global pool of available area (e.g 1659 @ 5)
+
+// Room gen should ensure that by the last room, it's available size is not 4 x 3 (or 12 units area) 
+// Checker -> [Space - Area Taken By Current Room Gen / Rooms - 1 > 12] // If the remaining space after decreasing is not enough
+//   [If not greater than 12, redo generation for room decreasing max range] 
+
+// Randomly set a flag for up_room, down_room, or flat_room 
+
+// Last Room Should Take Up Remaining Space.
+
+// Input Rooms into the Grid randomly
+// Rooms with up_room should have a < cell
+// Rooms with down_room should have > cell
+
+// Scan into random points until location is found
+// Checker should ensure that the entry coordinates (x1, y1) + Room Dimensions (x2, y2) Are Within Bounds
+// (1, 1) <= (x2, y2) <= <80, 21> TOP RIGHT CORNER - (1, 1) <= (x1, y1) <= <80, 21> BOTTOM RIGHT CORNER
+
+// Generate Corridors between rooms
+// Iterate Through Order Of Rooms  
+// Identify Closest Rooms to the selected room
+// Connect Rooms
+
+// FLAG ROOM Connection as True / 1 for connected rooms.
+
+// Loop till all rooms in the list are flagged.
+
+
+
+// Print out new Grid
+
+2/5/2025 - 2:17pm
+- Created grid_gen.h to house grid generation and printing.
+- Created room-gen.h to house room, corridor, and stair generations. (Also hold room Struct)
+- Revised earilier pseudo code layout.
+
+2/5/2025 - 4:00pm 
+- Created room generation
+
+2/5/2025 - 7:00pm
+- Fixed overlap issues with room generation. Changed from verifying with corner overlaps, to printing overlaps.
+  * If printing a '.' overlays anything but a ' ', then there is an overlap.
+
+2/5/2025 - 9:00pm
+- Created corridors and stairs, following a simple mid connect. The corridors go in order of the room array.
+
+2/5/2025 - 9:30pm
+- Fixed an issue with corridor creation. Due to PEMDAS, the corridors were not being given correct midpoints.
+
+
+<--------------------------ASSIGNMENT 1.02----------------------------->
+2/10/2025 9:30pm
+- Listed assignment 1.02 specs to implement
+- A Binary file of a saved dungeon should contain
+* RLG327-S2025 (12 Bytes) (Semantic File Type Marker)
+* Version Marker = 0 (Default) (4 Bytes) (Unsigned 32-Bit)
+* Size int (4 Bytes) (Unsigned 32-Bit)
+* Pair (x, y) (2 Bytes) (Unsigned 8-Bit)
+* 1680 Bytes (One Byte Per Cell - Cell Hardness)
+* Unsigned 16-Bit Integer giving number of rooms in dungeon
+* Position of all the rooms in the dungeon (4 Unsigned 8 Bit Integers Each)
+* Unsigned 16-Bit Integer giving # of upward staircases in the dungeon
+* Pairs of Unsigned 8-Bit Integers giving the x and y position of a upward staircase.
+* Unsigned 16-Bit Integer giving # of downward staircases in the dungeon
+* Pairs of Unsigned 8-Bit Integers giving the x and y position of a downward staircase.
+
+2/10/2025 10:30pm
+- Reorganized headers to be more modular. 
+    * rooms and individuals cells will now be classified as objects (Grouped into ./objects dir)
+    * any environmental generation is grouped into ./env_gen
+    * created a config holder for easy configuration of dungeon parts 
+        - Grid Width
+        - Grid Height
+        - Boundary Mods (X and Y)
+    * created placeholder directories for data_gen and entity_gen.
+        - data_gen: Will hold save and load methods for dungeons.
+        - entity_gen: Will hold player and entity methods.
+- Refactored room_gen and grid_gen to use global constants in ./config/config.h
+
+2/10/2025 11:30pm
+- Revised the room struct as a node structure for future use in Dijkstra's algorithm
+
+2/11/2025 1:30am 
+- Implemented Dijkstra's algorithm in corridor generation
+
+2/11/2025 10:45am
+- Fixed staircase bug where staircases would be formed outside of room bounds.
+- Began process of setting up file spec variables.
+
+2/11/2025 12:30pm
+- Implemented a new struct of Stairs to store x, y, room, and floor type data.
+- Added helper methods for printing out stairs individually, and within an array.
+- Added an initiailzer and assigner to setup stair specs.
+- Updated stair_gen to update the stair list, and properly assign stair objects to their appropriate rooms.
+
+2/11/2025 2:30pm
+- Created a save to text method for the dungeon.
+- Fixed an issue with player not properly sending it's reference address when being updated.
+
+2/11/2025 8:00pm
+- Implemented save to text format for proof of concept. 
+- All relevant information has been successfully formatted and saved into a text file
+
+2/12/2025 9:21pm
+- Implemented a binary load of a saved dungeon
+
+2/12/2025 10:00pm
+- Ran into issues with binary formatting, revising uint format for relevant varables.
+
+2/17/2025 6:10pm
+- Fixed improper graph drawing. Previously, drawings were made under the assumption that 0,0 was at the bottom left, not at the top left.
+  this has been fixed by flipping y iterations within the drawings.
+
+- Fixed an improper assumption of width and height. Previously coordinate assignment were not made inclusively. This led to improper placement
+  of rooms in saving and loading. With this being fixed, any dungeon made within the program, or from other files, can be saved and loaded.
+
+- Rooms will now stop trying to load if too many attempts are made. This may be configured later on to configure how many rooms can be loaded to the minimum specs.
+
+<--------------------------ASSIGNMENT 1.03----------------------------->
+2/18/2025 1:51pm
+- Changed Celllog to be a 2D struct - Omitted malloc
+ 
+2/25/25 
+- Implemented heaps w/ an independent node struct to reference within the MinHeap @ ./env_gen/heap.h
+
+2/26/25
+- Implemented ./env_gen/path_gen.h. Two Dijkstra algorithms are used, initializing MinHeaps and Distance maps to run distance calculations
+from the player position. 
+- Restructured the cell struct to handle independent weight calculations and heap states.
+- Created formal switches for ./dun_gen_v2 --load & ./dun_gen_v2 --save. The load_gen.h and save_gen.h files now follow the path to
+the home directory for /.rlg327. Currently, the implementation does not automatically generate such a folder if not found, and will
+send back an exception if the folder does not exist.
+
+<----------------Assignement 1.04------------------------>
+3/3/25
+- Restructed monsters and player to have the required traits needed for 1.04. 
+- Added print statements for further debugging with monsters and player. 
+- Removed distance grid generation.
+
+3/5/25
+- Implemented sim_gen.h
+- Implemented id to speed priority in the previously used heap.h. 
+- sim_gen.h has a central main function that call several other functions. The function starts with...
+* initializion of relevant fields.
+* Main Game Loop
+* * update LOS of entities
+* * insert entity ID's
+* * extract heap
+* * calculate new coordinates
+
+3/23/25
+- Implemented monsterProcess
+- Implemented playerProcess
+
+3/24/25
+- Implemented multiple characters for different types of monsters.
+- Debugged overlap problems with player and monster elimination. 
+
+4/1/25
+- Fixed persisting monster symbols after death.
+- Tidied "alive" checkers for player and monsters.
+- Implemented coord_gen.h to tidy up sim_gen.h methods.
+
+4/2/25
+- Fixed improper line of sight calculations. Bug was due to an oversight
+  in the LOS method, that did not break the loop when the player coordinate was found.
+  The loop only stopped when the checker reached a wall.
+- Tidied up Debugged Print Statements for ease of playthrough.
+- Made Roomlog and Stairlog globally accessible.
+- Implemented --nummon {integer} switches for monster.
+- Found issue with loaded maps. Monsters will occasionally place a corridor symbol within rooms.
+
+4/6/25
+- Created floor_gen.h & ncurse.h.
+- Implemented log_realloc, log_malloc, log_initialize, and dungeon_reset for easy dungeon trait access in floor_gen.h
+
+4/7/25
+- Implemented floor.h to log roomlog, stairlog, celllog, in a dynamic array saving each floor. 
+- Debugged floor save issues with up floor and down floor.
+- Adapted load dungeon and floor_gen.h to properly update significant variables for floor saving.
+- Debugged floor load issues with different floors.
+
+4/13/25
+- Fixed bugs with NCurse grid print (figured out it doesn't play nicely with printf statements)
+- Fixed update bugs with the main grid display. Movements should be updated promptly.
+- Cleaned up the border of the grid to be within a box.
+
+4/14/25
+- Formalized keybinds, and provided print statements to not controls.
+- Ran into issues with monster_list scrolling. 
+
+4/15/25 
+<---Assignment 1.05 Completed--->
+- Fixed issues with monster_list scrolling. (Properly adjusting offset with the for loop print to avoid duplicates)
+- Added a game_over screen on player death.
+- Added a game_win screen on monster wipe.
+- Ensured levels would be properly saved.
+- Implement q to quit, and prompts the player to ask for save if desired.
+<---Assignment 1.06 Completed--->
+- Ported Files to C++
+- Implemented Fog of War
+- Implemented Teleport Operation (Free Move w/ effect on monster kills)
+- Implemented Teleport Operation (Random Moves)
+
+4/16/25
+<---Assignment 1.07 Incomplete --->
+<---Assignment 1.08 Incomplete --->
